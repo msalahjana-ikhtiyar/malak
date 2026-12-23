@@ -829,6 +829,38 @@ body.launching .app-shell, body.launching .sidebar-overlay { display: none !impo
 .lt-mid { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; }
 
 /* الكروت: بنفس لغة كروت ملف العلوم (سطح، حدود، شريط لون المادة فوق، نفس الاستدارة والظل والخط) */
+.lt-feat {
+  position: relative; z-index: 3; flex: 0 0 auto;
+  width: min(1180px, 94vw); margin: 0 auto clamp(6px, 0.9vh, 14px);
+  border-radius: clamp(14px, 1.1vw, 20px);
+  padding: clamp(8px, 1.1vh, 14px) clamp(10px, 1.1vw, 18px);
+  background: linear-gradient(180deg, rgba(217,164,0,0.20) 0%, rgba(12,18,32,0.74) 60%, rgba(9,13,24,0.80) 100%);
+  border: 1px solid rgba(255,211,77,0.55);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 18px 40px -24px #000;
+}
+.lt-feat-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: clamp(6px, 0.8vh, 10px); }
+.lt-feat-title { font-weight: 900; color: #FFD34D; font-size: clamp(0.9rem, 1.15vw, 1.2rem); }
+.lt-feat-sub { font-size: clamp(0.68rem, 0.85vw, 0.92rem); color: #FFF6D8; border: 1px solid rgba(255,211,77,0.55); border-radius: 999px; padding: 2px 12px; white-space: nowrap; }
+.lt-feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 0.7vw, 12px); }
+.lt-feat-tile {
+  display: flex; align-items: center; gap: clamp(6px, 0.6vw, 10px);
+  padding: clamp(7px, 1vh, 14px) clamp(9px, 1vw, 16px);
+  border-radius: clamp(10px, 0.8vw, 14px); background: rgba(10,16,28,0.66);
+  border: 1px solid rgba(255,255,255,0.16); color: #F8FAFC; font-family: inherit;
+  cursor: pointer; text-align: right; transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.lt-feat-tile:hover, .lt-feat-tile:focus-visible, .lt-feat-tile.focused {
+  border-color: #FFD34D; box-shadow: 0 0 0 3px rgba(255,211,77,0.35); transform: translateY(-2px); outline: none;
+}
+.lt-feat-ico { font-size: clamp(1.05rem, 1.4vw, 1.45rem); line-height: 1; }
+.lt-feat-txt { display: flex; flex-direction: column; min-width: 0; }
+.lt-feat-name { font-weight: 800; font-size: clamp(0.78rem, 1vw, 1rem); }
+.lt-feat-meta { font-size: clamp(0.64rem, 0.78vw, 0.82rem); opacity: 0.8; }
+@media (max-width: 820px) { .lt-feat-grid { grid-template-columns: 1fr; } .lt-feat { width: 94vw; } }
+body.tv-mode .lt-feat { width: min(1500px, 96vw); }
+
 .lt-grid {
   position: relative; z-index: 3; flex: 0 0 auto;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr);
@@ -2581,6 +2613,15 @@ renderMain();
       '<span class="lt-meta">' + meta + '</span></span>' +
       '</button>';
   }).join("");
+  function featTile(id) {
+    var sb = SUBJECTS.filter(function (x) { return x.id === id; })[0];
+    if (!sb) return "";
+    var meta = sb.data.units.length ? (sb.data.units.length + " وحدات • " + sb.data.lessons.length + " دروس") : "قيد الإعداد";
+    return '<button type="button" class="lt-feat-tile" data-launch="' + sb.id + '">' +
+      '<span class="lt-feat-ico" aria-hidden="true">' + sb.emoji + '</span>' +
+      '<span class="lt-feat-txt"><span class="lt-feat-name">' + sb.name + '</span>' +
+      '<span class="lt-feat-meta">' + meta + '</span></span></button>';
+  }
   box.innerHTML =
     '<div class="lt-bg" aria-hidden="true"></div>' +
     '<div class="lt-scrim-top" aria-hidden="true"></div>' +
@@ -2594,10 +2635,16 @@ renderMain();
       '<div class="lt-head-spacer" aria-hidden="true"></div>' +
     '</div>' +
     '<div class="lt-mid" aria-hidden="true"></div>' +
+    '<div class="lt-feat">' +
+      '<div class="lt-feat-head"><span class="lt-feat-title">📝 شرح وأسئلة</span><span class="lt-feat-sub">ميزة من محمد صلاح</span></div>' +
+      '<div class="lt-feat-grid">' +
+        featTile('social') + featTile('math') + featTile('english') +
+      '</div>' +
+    '</div>' +
     '<div class="lt-grid">' + tilesHtml + '</div>';
   document.body.classList.add("launching");
 
-  function tiles() { return Array.prototype.slice.call(box.querySelectorAll(".lt")); }
+  function tiles() { return Array.prototype.slice.call(box.querySelectorAll(".lt, .lt-feat-tile")); }
 
   /* ميل خفيف بيتبع الماوس، واللمعة كمان */
   tiles().forEach(function (c) {
@@ -2682,18 +2729,28 @@ renderMain();
     var list = tiles();
     if (!list.length) return;
     var i = list.indexOf(document.activeElement);
-    var cols = document.body.classList.contains("tv-mode") ? 5 : (window.innerWidth > 900 ? 5 : 1);
-    var next = null;
-    if (e.key === "ArrowLeft") next = i + 1;
-    else if (e.key === "ArrowRight") next = i - 1;
-    else if (e.key === "ArrowDown") next = i + cols;
-    else if (e.key === "ArrowUp") next = i - cols;
-    else if (e.key === "Enter" && i === -1) { open(list[0].getAttribute("data-launch")); return; }
-    else return;
-    if (next < 0 || next >= list.length) return;
+    if (e.key === "Enter" && i === -1) { open(list[0].getAttribute("data-launch")); return; }
+    var dirs = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+    var dir = dirs[e.key];
+    if (!dir) return;
+    var cur = i >= 0 ? list[i].getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+    var fx = cur.left + cur.width / 2, fy = cur.top + cur.height / 2;
+    var best = null, bestScore = Infinity;
+    list.forEach(function (el, k) {
+      if (k === i) return;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var dx = (r.left + r.width / 2) - fx, dy = (r.top + r.height / 2) - fy;
+      var primary = dir === "left" ? -dx : dir === "right" ? dx : dir === "up" ? -dy : dy;
+      if (primary <= 6) return;
+      var cross = (dir === "left" || dir === "right") ? Math.abs(dy) : Math.abs(dx);
+      var score = primary + cross * 2.2;
+      if (score < bestScore) { bestScore = score; best = el; }
+    });
+    if (!best) return;
     e.preventDefault();
     e.stopPropagation();
-    list[next].focus();
+    best.focus();
   }, true);
 
   box.addEventListener("focusin", function (e) {
