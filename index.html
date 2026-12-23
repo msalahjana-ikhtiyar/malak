@@ -116,6 +116,11 @@ body[data-theme="contrast"] .hero-card { background: #000; color: #fff; border: 
 body[data-theme="contrast"] .hero-stat { background: rgba(255,255,255,0.08); border: 1px solid var(--border); }
 body[data-theme="contrast"] .hero-dedication { background: #111; color: var(--gold); border-color: var(--gold); }
 
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--gold, #d9a400);
+  outline-offset: 3px;
+}
+
 .theme-pop {
   position: fixed; z-index: 6000; top: 64px; left: 16px;
   display: none; flex-direction: column; gap: 6px;
@@ -2680,5 +2685,58 @@ renderMain();
   focusFirst();
 })();
 </script>
+<script>
+/* تنقل بالريموت/الكيبورد في كل الشاشات: أسهم + Enter + Escape للرجوع */
+(function () {
+  function focusables() {
+    return Array.prototype.slice.call(
+      document.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')
+    ).filter(function (el) {
+      if (el.disabled || el.getAttribute('aria-hidden') === 'true') return false;
+      var r = el.getBoundingClientRect();
+      return r.width > 4 && r.height > 4 && el.offsetParent !== null;
+    });
+  }
+  var ARROWS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+  document.addEventListener('keydown', function (e) {
+    if (document.body.classList.contains('launching')) return;
+    var t = e.target;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    var dir = ARROWS[e.key];
+    if (dir) {
+      var list = focusables();
+      if (list.length < 2) return;
+      var cur = list.indexOf(document.activeElement);
+      var from = cur >= 0 ? list[cur].getBoundingClientRect()
+        : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+      var fx = from.left + from.width / 2, fy = from.top + from.height / 2;
+      var best = null, bestScore = Infinity;
+      list.forEach(function (el, i) {
+        if (i === cur) return;
+        var r = el.getBoundingClientRect();
+        var dx = (r.left + r.width / 2) - fx, dy = (r.top + r.height / 2) - fy;
+        var primary = dir === 'left' ? -dx : dir === 'right' ? dx : dir === 'up' ? -dy : dy;
+        if (primary <= 6) return;
+        var cross = (dir === 'left' || dir === 'right') ? Math.abs(dy) : Math.abs(dx);
+        var score = primary + cross * 2.2;
+        if (score < bestScore) { bestScore = score; best = el; }
+      });
+      if (best) {
+        e.preventDefault(); e.stopPropagation();
+        best.focus({ preventScroll: true });
+        try { best.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) { best.scrollIntoView(); }
+      }
+      return;
+    }
+    if (e.key === 'Escape' && !state.tvMode) {
+      if (state.view && state.view !== 'home') {
+        e.preventDefault(); e.stopPropagation();
+        state.view = 'home'; renderMain();
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
+
 </html>
