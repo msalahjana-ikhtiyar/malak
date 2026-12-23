@@ -116,6 +116,9 @@ body[data-theme="contrast"] .hero-card { background: #000; color: #fff; border: 
 body[data-theme="contrast"] .hero-stat { background: rgba(255,255,255,0.08); border: 1px solid var(--border); }
 body[data-theme="contrast"] .hero-dedication { background: #111; color: var(--gold); border-color: var(--gold); }
 
+/* الأسئلة والخيارات: اتجاه الجملة يتحدد من أول حرف قوي، عشان التعبيرات الرياضية تظهر بترتيبها الصحيح */
+.q-text, .options-grid button, .options-grid .option, .concept-def, .explain-list li { unicode-bidi: plaintext; }
+
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   outline: 3px solid var(--gold, #d9a400);
   outline-offset: 3px;
