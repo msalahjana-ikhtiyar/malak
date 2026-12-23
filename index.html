@@ -1436,7 +1436,7 @@ function renderHome() {
     ${renderSubjectsStrip()}
     <div class="hero-card">
       <div class="hero-dedication">💐 إهداء خاص من هاني عيد إلى ملك هاني — بالتوفيق والتفوق الدائم</div>
-      <div class="hero-title" id="heroTitle">منصة العلوم التفاعلية — الصف الثاني الإعدادي</div>
+      <div class="hero-title" id="heroTitle">منصة ${getSubject().name} التفاعلية — الصف الثاني الإعدادي</div>
       <div class="hero-sub">المنهج الكامل للفصل الدراسي الأول (2026–2027): شرح تفصيلي شامل لكل درس وتجربة ومعادلة، وضع السبورة والشرائح لشاشات التليفزيون والتابلت، تدريبات فورية، أسئلة مقالية، 5 اختبارات شاملة، ومخزن ذكي للأخطاء.</div>
       <div class="hero-stats">
         <div class="hero-stat"><div class="hero-stat-val">${doneCount} / ${totalLessons}</div><div class="hero-stat-lbl">دروس مكتملة (${pct}%)</div></div>
@@ -1448,7 +1448,7 @@ function renderHome() {
 
     <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
       <div style="flex:1;min-width:220px;">
-        <div id="progressTitle" style="font-weight:800;font-size:0.95rem;margin-bottom:6px;">نسبة إنجاز منهج العلوم للترم الأول</div>
+        <div id="progressTitle" style="font-weight:800;font-size:0.95rem;margin-bottom:6px;">نسبة إنجاز منهج ${getSubject().name} للترم الأول</div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
